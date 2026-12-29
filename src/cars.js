@@ -1,4 +1,4 @@
-// One car for each pepi and a few more: its paint, its shape and the things that make it theirs. gp.js builds the common car and asks here.
+// One car for each of the nine: its paint, its shape and the things that make it theirs. gp.js builds the common car and asks here.
 import * as T from 'three';
 import { LACK } from './look.js';
 import { PI, TAU } from './lib.js';
@@ -83,16 +83,9 @@ export const CARS = [
     fplate: 2, color: '#5a6a92', ad: 'GECE KUŞU', ink: '#cfd6e2', trim: '#0a0b0f', rim: '#7d8798', wing: '#1a1e27', nose: 'needle', square: -.4, fat: .95, plate: [[-1.86, .8], [-1.98, 1.02], [-2.06, 1.32], [-2.2, 1.1], [-2.36, 1.3], [-2.44, 1.08], [-2.7, 1.2], [-2.56, .84], [-2.44, .72], [-2.36, .52], [-2.22, .62], [-2.04, .56]], fin: [[-.85, .9], [-1.05, 1.24], [-1.25, 1.04], [-1.55, 1.2], [-1.72, 1.02], [-2.06, 1.12], [-2.04, .56], [-1.4, .74]],
     paint(g, side) { const q = g.createLinearGradient(X0, 0, 3, 0); q.addColorStop(0, '#0d0f14'); q.addColorStop(.55, '#1d222d'); q.addColorStop(1, '#0d0f14'); g.fillStyle = q; g.fillRect(X0, -1, LEN, 2.4); g.fillStyle = '#4d5a78'; const bat = (x, y, s, f = 1) => poly(g, [[0, .5], [.12, .3], [.5, .45], [1, .28], [.72, .05], [.5, -.1], [.36, .02], [.2, -.22], [0, -.4], [-.2, -.22], [-.36, .02], [-.5, -.1], [-.72, .05], [-1, .28], [-.5, .45], [-.12, .3]].map(([a, b]) => side ? [x + a * s, y + b * s] : [x + b * s * f, y + a * s])); if (side) { bat(-.4, .42, .34); bat(-1.5, .8, .14); bat(.9, .42, .13); bat(-1.95, .45, .1); } else { bat(1.3, 0, .24); bat(.1, .6, .2); bat(.1, -.6, .2); bat(-.7, .5, .12); } g.fillStyle = '#9aa7c4'; g.fillRect(X0, side ? .235 : -.004, LEN, .009); },
     extra(k, d, m, e) { for (const q of [-1, 1]) { d.cone(.06, .26, '#0d0f14', q * .13, 1.08, -.62, 4, -.1, 0, q * -.18); e.ball(.03, '#d8e6ff', q * .1, .5, 1.72, 1.5, .7, .7); d.cone(.022, .09, '#e8e6df', q * .05, .19, 2.8, 10, PI, 0, 0); } }, glow: '#7fa0ff' },
-  { // Orhun: writes code, lifts weights. A dark editor window down the side, a dumbbell for a camera and bumper plates on the flanks
-    n: 'Derleme', sub: 'Bende çalışıyordu',
-    color: '#19b8c9', ad: 'git push', ink: '#7ee787', trim: '#19b8c9', rim: '#19b8c9', wing: '#161b22', nose: 'wide', square: 1, glow: '#7ee787', plate: [[-1.9, .72], [-1.96, 1.2], [-2.52, 1.2], [-2.52, .8], [-2.3, .56], [-2.02, .6]],
-    paint(g, side) { wide(g, -1, 1.4, '#0d1117'); const r = rnd(47), C = ['#ff7b72', '#79c0ff', '#7ee787', '#d2a8ff', '#ffa657', '#e6edf3']; for (let y = side ? .04 : -.94, n = 0; y < (side ? 1.2 : .96); y += .085, n++) { g.fillStyle = '#3a4450'; g.fillRect(2.62, y, .05, .03); for (let x = 2.5 - (n * 2 % 5) * .12, k = 0; k < 9 && x > X0; k++) { const w = .1 + r() * .34; g.fillStyle = C[r() * 6 | 0]; g.fillRect(x - w, y, w, .034); x -= w + .07 + (r() > .8 ? .4 : 0); } } g.fillStyle = '#19b8c9'; if (side) g.fillRect(X0, 0, LEN, .025); else { g.fillRect(X0, -.13, LEN, .02); g.fillRect(X0, .11, LEN, .02); } },
-    extra(k, d, m, e) { m.cyl(.018, .3, '#c9d1d9', 0, 1.13, -.86, 0, 0, PI / 2, 14); for (const q of [-1, 1]) { d.cyl(.085, .05, '#14181d', q * .12, 1.13, -.86, 0, 0, PI / 2, 24); d.cyl(.06, .04, '#19b8c9', q * .165, 1.13, -.86, 0, 0, PI / 2, 24); e.box(.02, .05, .012, '#7ee787', q * .12, .62, 1.62); } } },
 ];
 
 const mats = [];
-// which car a pepi brings along: the first nine have the first nine cars, the tenth has the last
-export const carOf = who => who < 9 ? who : who + 6;
 export const livery = who => mats[who] ||= (() => {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round';
   for (const side of [1, 0]) { g.save(); g.beginPath(); g.rect(0, side ? 0 : H / 2, W, H / 2); g.clip(); if (side) { g.translate(0, H / 2); g.scale(W / LEN, -H / 2 / HI); } else { g.translate(0, H * .75); g.scale(W / LEN, H / 4); } g.translate(-X0, 0); CARS[who].paint(g, side); g.restore(); }

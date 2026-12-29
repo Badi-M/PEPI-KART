@@ -25,6 +25,7 @@ export function itemKit(id) {
 }
 const geo = {}, mesh = (id, s = 1) => { const m = new T.Mesh(geo[id] ||= itemKit(id).geo(), MAT.paint); m.scale.setScalar(s); m.castShadow = true; m.userData.keep = true; return m; };
 
+const back0 = r => r.input.back ? 1 : 0;
 export class Things {
   constructor(race) {
     this.race = race; this.list = []; const t = race.track, sc = race.scene, k = new Kit(); k.soft(1.3, 1.02, 1.3, .2, '#e8453c', 0, -.12, 0); k.soft(1.42, .32, 1.42, .13, '#f0574c', 0, .47, 0); for (const q of [0, 1]) { k.soft(q ? 1.44 : .26, .34, q ? .26 : 1.44, .06, '#ffd76a', 0, .475, 0); k.soft(q ? 1.32 : .26, 1.03, q ? .26 : 1.32, .06, '#ffd76a', 0, -.12, 0); } for (const q of [-1, 1]) k.ring(.2, .06, '#ffd76a', q * .2, .8, 0, 0, 0, q * .5); k.ball(.12, '#ffc83a', 0, .7, 0); const g = k.geo();
@@ -37,7 +38,7 @@ export class Things {
   hazards() { return this.haz ||= [...this.cars, ...this.list.filter(o => o.kind === 'cay' || o.kind === 'dugun' && o.land)]; }
   add(o) { this.race.scene.add(o.m); this.list.push(o); return o; }
   use(r) {
-    const R = this.race, t = R.track, it = r.items[0]; if (!it || it.wait > 0 || r.spin > 0 || r.lost > 0 || r.rocket > 0) return; if (it.id === 'acili3' && (it.n = (it.n ?? 3) - 1) > 0) { r.give(1.5); return; } r.items.shift(); const fx = Math.sin(r.h), fz = Math.cos(r.h), back = r.input.back;
+    const R = this.race, t = R.track, it = r.items[0]; if (!it || it.wait > 0 || r.spin > 0 || r.lost > 0 || r.rocket > 0) return; if (it.id === 'acili3' && (it.n = (it.n ?? 3) - 1) > 0) { r.give(1.5); return; } r.items.shift(); R.link?.used(r, it.id, back0(r)); const fx = Math.sin(r.h), fz = Math.cos(r.h), back = r.input.back;
     if (it.id === 'acili' || it.id === 'acili3') r.give(1.5); else if (it.id === 'nazar') { r.shield = 12; R.sfx('shield', r); } else if (it.id === 'balik') { r.fish = 6; R.sfx('throw', r); } else if (it.id === 'roket') { r.rocket = 4.2; R.sfx('rocket', r); R.tell(r, 'GAZLIYORUZ'); }
     else if (it.id === 'cay') { const s = r.s - 3.6, X = r.x - fx * 4, Z = r.z - fz * 4, p = { x: X, z: Z, y: r.pt.height(r.pt.wrap(r.ps - 4), r.pd) }, m = new T.Mesh(new T.CircleGeometry(1.7, 20).rotateX(-PI / 2), new T.MeshStandardMaterial({ color: '#8e2412', roughness: .1, transparent: true, opacity: .88 })); m.position.set(p.x, p.y + .1, p.z); const c = mesh('cay', 1); c.position.y = .45; m.add(c); this.add({ kind: 'cay', m, from: r, s: t.wrap(s), d: r.pt === t ? r.d : 99, x: p.x, z: p.z, r: 1.6, life: 60, arm: .4 }); R.sfx('splash', r); }
     else if (it.id === 'terlik') { const to = R.racers.filter(o => o !== r && !o.done && o.prog > r.prog + 1).sort((a, b) => a.prog - b.prog)[0]; this.add({ kind: 'terlik', m: mesh('terlik', 1.2), from: r, to, s: r.s, d: r.d, pt: r.pt, ps: r.ps, pd: r.pd, x: r.x + fx * 2.5, z: r.z + fz * 2.5, y: r.y + .9, h: r.h, v: r.gp ? 96 : 43, life: 8 }); R.sfx('throw', r); if (to?.human) R.warn(to, 'TERLİK GELİYOR!'); }
@@ -46,6 +47,8 @@ export class Things {
     else if (it.id === 'tesla') { const got = R.racers.filter(o => o !== r && o.prog - r.prog > -6 && o.prog - r.prog < 75); R.sfx('zap', r); for (const o of got) { R.fx.bolt(r, o); if (o.hit('shock', r)) o.shock = 2.5; } }
     else if (it.id === 'polis') { const to = R.racers.filter(o => o !== r && !o.done).sort((a, b) => b.prog - a.prog)[0]; if (!to) return; R.sfx('siren', to); this.add({ kind: 'polis', m: carMesh('police', '#23366b'), from: r, to, s: r.s, d: r.d * .5, prog: r.prog, v: 52, fast: r.gp ? 105 : 56, life: 25, y: r.y }); if (to.human) R.warn(to, 'POLİS PEŞİNDE!'); }
   }
+  // somebody on another computer used something
+  remote(r, id, back) { const k = [r.items, r.spin, r.lost, r.rocket, r.input.back]; r.items = [{ id, wait: 0 }]; r.spin = r.lost = r.rocket = 0; r.input.back = !!back; this.use(r); [r.items, r.spin, r.lost, r.rocket, r.input.back] = k; }
   boom(o, x, y, z, rad) { const R = this.race; R.fx.burst(x, y, z, 40, ['#ffd34d', '#ff7a2e', '#f2869f', '#fff'], 13); R.fx.ring(x, y, z, rad); R.sfx('boom', { x, z }); for (const q of R.racers) if (Math.hypot(q.x - x, q.z - z) < rad && Math.abs(q.y - y) < 4) q.hit('blast', o.from); }
   step(dt) {
     const R = this.race, t = R.track, time = R.time; this.haz = null;

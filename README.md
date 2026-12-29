@@ -1,6 +1,6 @@
 # P1 2026
 
-On pepi, on altı araç, üç pist. Kartlar da ayrı bir modda duruyor. Tarayıcıda çalışan parti yarışı; aynı ekranda 4 kişiye kadar.
+Dokuz pepi, on beş araç, üç pist. Kartlar da ayrı bir modda duruyor. Tarayıcıda çalışan parti yarışı; aynı ekranda 4 kişiye kadar.
 
 **Oynamak için:** [badi-m.github.io/PEPI-KART](https://badi-m.github.io/PEPI-KART/) ya da `index.html` dosyasını Chrome'da aç. Kurulum yok, internet gerekmez.
 
@@ -13,6 +13,10 @@ On pepi, on altı araç, üç pist. Kartlar da ayrı bir modda duruyor. Tarayıc
 ## Araçlar
 
 Her pepinin kendi aracı var: Rün, Deney, Robot, Ders Notu, Palet, Prototip, Yapay Zekâ, Şantiye, Son Dal. Altı tane de ekstra: Gitar, Gece Mesaisi, Alev, Taksi, Yetmişler, Yarasa. Araç karakterden ayrı seçilir; araç görünüştür, hız pepiden gelir.
+
+## Online
+
+Menüden Online Oyna, sonra Oda kur. Beş harfli kodu ya da linki at; 8 kişiye kadar girer, boş yerlere bot konabilir. P1 ve kart modunda, üç pistte de çalışır. Oyuncuları PeerJS'in açık sunucusu tanıştırır, sonra tarayıcılar doğrudan konuşur. Odayı kuran çıkarsa oda kapanır.
 
 ## Yarış
 
@@ -56,7 +60,8 @@ npm run build
 | `src/tracks.js` | pistler ve çevreleri |
 | `src/track.js`, `src/world.js` | yol, zemin, bina ve gökyüzü çizen motor |
 | `src/gp.js` | formula aracı, hasar, lastik, pit, yarış çizgisi |
-| `src/cars.js` | on altı aracın boyası, şekli ve aksesuarları |
+| `src/net.js` | online oda, kod, araçların eşitlenmesi |
+| `src/cars.js` | on beş aracın boyası, şekli ve aksesuarları |
 | `src/real.js`, `src/tex/` | fotoğraf dokular, gökyüzü, ağaçlar, yol |
 | `src/props.js`, `src/mdl/` | hazır modeller: arabalar, tribün, helikopter |
 | `src/kart.js` | kart, sürüş, botlar |

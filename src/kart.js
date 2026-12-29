@@ -5,9 +5,9 @@ import { makePerson } from './art/people.js';
 import { CAST } from './art/cast.js'; import { LACK } from './look.js';
 
 // hiz, ivme, donus, agirlik (0..1); the names are in the order of cast.json
-const STAT = [[.6, .5, .6, .5], [.5, .7, .6, .4], [.7, .4, .5, .7], [.4, .8, .7, .3], [.5, .6, .8, .3], [.8, .3, .4, .8], [.7, .5, .4, .7], [.6, .6, .5, .6], [.5, .5, .7, .5], [.6, .7, .5, .4]];
-const PAINT = ['#ff7a3d', '#8d5bd6', '#2f7fd8', '#22b59a', '#f2558a', '#e33b36', '#ffc72e', '#7bbf3a', '#38424f', '#19b8c9'];
-export const WHO = CAST.map((c, i) => ({ name: { Baris: 'Barış' }[c.name] || c.name, stat: STAT[i], color: PAINT[i] }));
+const STAT = [[.6, .5, .6, .5], [.5, .7, .6, .4], [.7, .4, .5, .7], [.4, .8, .7, .3], [.5, .6, .8, .3], [.8, .3, .4, .8], [.7, .5, .4, .7], [.6, .6, .5, .6], [.5, .5, .7, .5]];
+const PAINT = ['#ff7a3d', '#8d5bd6', '#2f7fd8', '#22b59a', '#f2558a', '#e33b36', '#ffc72e', '#7bbf3a', '#38424f'];
+export const WHO = CAST.map((c, i) => ({ name: { Baris: 'Barış' }[c.name] || c.name, stat: STAT[i % 9], color: PAINT[i % 9] }));
 
 const TYRE = [[.6, -.5], [.86, -.5], [.97, -.38], [1, -.18], [1, .18], [.97, .38], [.86, .5], [.6, .5]], RIM = [[0, .34], [.2, .34], [.26, .22], [.5, .2], [.58, .42], [.64, .44], [.66, .3]];
 export function kartMesh(who) {
@@ -46,10 +46,10 @@ export class Racer {
   give(sec, pow = 1) { this.boost = Math.max(this.boost, sec); this.boostPow = pow; this.v = Math.max(this.v, this.top * .9); if (this.human) { this.race.sfx('boost'); this.race.buzz?.(this, .25, .6, 200); } }
   // everything that can hit you ends here
   hit(kind, from) {
-    if (this.inv > 0 || this.rocket > 0 || this.lost > 0) return false; if (this.shield > 0) { this.shield = 0; this.inv = 1; this.race.fx.burst(this.x, this.y + 1, this.z, 18, ['#2f7fd8', '#ffffff', '#1d2f6b'], 7); this.race.sfx('shield', this); this.race.tell(this, 'NAZAR TUTTU'); return false; }
+    if (this.net) return false; if (this.inv > 0 || this.rocket > 0 || this.lost > 0) return false; if (this.shield > 0) { this.shield = 0; this.inv = 1; this.race.fx.burst(this.x, this.y + 1, this.z, 18, ['#2f7fd8', '#ffffff', '#1d2f6b'], 7); this.race.sfx('shield', this); this.race.tell(this, 'NAZAR TUTTU'); return false; }
     this.drift = 0; this.charge = 0; this.boost = 0; this.trick = 0; if (kind === 'dance') { this.dance = 2.4; this.inv = 3.6; } else { this.spin = kind === 'shock' ? .8 : 1.15; this.v *= kind === 'shock' ? .45 : .2; this.inv = 2.6; if (kind === 'blast' || kind === 'car') { this.vy = 7; this.air = Math.max(this.air, .2); this.y += .1; } }
     const drop = Math.min(3, this.pep); this.pep -= drop; if (drop) this.race.fx.burst(this.x, this.y + 1, this.z, drop * 2, ['#ffcf3a'], 6); if (this.human) this.race.shake(this, .5); this.race.sfx('hit', this);
-    if (from && from !== this) { this.race.tell(from, WHO[this.who].name + ' yedi!'); this.race.tell(this, WHO[from.who].name + ' yaptı bunu'); } return true;
+    if (from && from !== this) { this.race.tell(from, WHO[this.who].name + ' yedi!'); this.race.link?.ate(from, this); this.race.tell(this, WHO[from.who].name + ' yaptı bunu'); } return true;
   }
   step(dt) {
     const R = this.race, M = R.track, t = this.pt, I = this.input, go = R.state === 'run' || R.state === 'end'; for (const k of ['inv', 'shield', 'fish', 'shock', 'dance', 'tea', 'spin', 'boost', 'trick', 'hopT']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt);

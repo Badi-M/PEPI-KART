@@ -26,10 +26,10 @@ export function racingLine(t) {
   return t.line = { o, cv, v, top };
 }
 export function drawLine(t, scene) { const L = t.line, mat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .34, depthWrite: false }); mat.userData.own = true; const col = i => { const a = L.v[i], b = L.v[t.ix(i + 5)], d = (b - a); return a > 80 && d > -1 ? '#1f7a3c' : d < -1.6 ? '#ff4a3d' : d < -.3 ? '#ffc93a' : '#1f7a3c'; }; const g = new T.Group(); for (let a = 0; a < t.n; a += 80) g.add(t.ribbon(a, Math.min(a + 80, t.n), i => [[L.o[i] - .2, .075, col(i)], [L.o[i] + .2, .075, col(i)]], mat, 10)); g.children.forEach(m => { m.receiveShadow = false; m.renderOrder = 1; }); scene.add(g); return g; }
-export const boxAt = (c, i) => c.L * .5 + (i - 4.5) * 9;
+export const boxAt = (c, i) => c.L * .5 + (i - 4) * 9;
 export function pitLane(W, c, racers) {
-  const t = W.track, L = c.L, a = boxAt(c, -1), b = boxAt(c, WHO.length + .4);
-  for (let i = 0; i < WHO.length; i++) { const s = boxAt(c, i), r = racers[i], col = r ? WHO[r].color : '#888', p = c.place(s, 10.8), k = W.at(p.x, p.z, p.h - PI / 2, p.y);     // garages, open to the lane
+  const t = W.track, L = c.L, a = boxAt(c, -1), b = boxAt(c, 9.4);
+  for (let i = 0; i < 9; i++) { const s = boxAt(c, i), r = racers[i], col = r ? WHO[r].color : '#888', p = c.place(s, 10.8), k = W.at(p.x, p.z, p.h - PI / 2, p.y);     // garages, open to the lane
     k.box(9, .5, 7, '#e9e6df', 0, 4.75, 0); k.box(9, 1.1, .3, col, 0, 4.1, 3.5); k.box(.4, 4.6, 7, '#d7d3cb', -4.4, 2.3, 0); k.box(9, 4.6, .3, '#8d93a6', 0, 2.3, -3.4); k.box(9, .5, .34, col, 0, 2.6, -3.38); k.box(6, .12, .3, '#fff6dc', 0, 4.4, 1); k.box(9, .1, 7, '#6b6f7a', 0, .1, 0); k.soft(1.6, 1.3, .8, .1, col, -2.6, .75, -2.4); k.soft(1.2, 1, .7, .1, '#2a2e3a', 2.4, .6, -2.6); for (let j = 0; j < 3; j++) k.cyl(.36, .34, '#1c1d22', 1 + j * .1, .28 + j * .36, -1.4, 0, 0, 0, 18);
     const m = c.place(s, 2), q = W.at(m.x, m.z, m.h, m.y); for (const e of [-1, 1]) q.box(.14, .03, 6.2, '#ffd23a', e * 1.6, .06, .2); q.box(3.3, .03, .16, '#ffd23a', 0, .06, 3.2);
     for (const [ds, d] of [[2.4, 4.4], [-2.2, 4.4], [.2, 5]]) { const f = c.place(s + ds, d); W.herd.put('f' + (i % 2), f.x, f.y - .03, f.z, f.h - PI / 2, .92, col); } }
@@ -92,12 +92,14 @@ export class Formula extends Racer {
   }
   mesh(who) { this.car = this.race.opt.cars?.[who] ?? who; return gpMesh(who, 1, this.car); }
   fit(k) { this.tyre = k; this.vis.bandM.color.set(TYRES[k].c); this.wear.fill(0); this.warned = 0; this.vis.tyres.forEach(q => { q.sk.visible = true; }); }
+  // somebody else's car: show the damage and the tyres it reports
+  look(tyre) { if (tyre !== this.tyre) { this.tyre = tyre; this.vis.bandM.color.set(TYRES[tyre].c); } for (const p of ['nose', 'tail']) { const on = this[p] < 1; if (!on && this.vis[p].visible) { this.race.shed(this, this.vis[p]); this.race.sfx('hit', this); } this.vis[p].visible = on; } if (!(this.stop > 0)) this.vis.tyres.forEach((q, i) => { q.sk.visible = this.wear[i] < 1; }); }
   put(s, d) { super.put(s, d); this.yaw = 0; }
   give(sec, pow = 1) { this.boost = Math.max(this.boost, sec); this.boostPow = pow; if (this.human) { this.race.sfx('boost'); this.race.buzz?.(this, .25, .6, 200); } }
   hit(kind, from) { const ok = super.hit(kind, from); if (ok && (kind === 'blast' || kind === 'car')) { this.hurt('nose', .35); this.hurt('tail', .35); } return ok; }
   // a wing takes damage; at 1 it flies off
   hurt(part, n) {
-    const k = this.race.opt.damage; if (!k || n <= 0 || this[part] >= 1 || this.done || this.race.time < (this.softT || 0)) return; const was = this[part]; this[part] = Math.min(1, was + n * (k === 1 ? .5 : 1)); if (this[part] < 1) { if (was < .4 && this[part] >= .4 && this.human) this.race.warn(this, part === 'nose' ? 'BURUN HASARLI' : 'KUYRUK HASARLI'); return; }
+    const k = this.race.opt.damage; if (!k || this.net || n <= 0 || this[part] >= 1 || this.done || this.race.time < (this.softT || 0)) return; const was = this[part]; this[part] = Math.min(1, was + n * (k === 1 ? .5 : 1)); if (this[part] < 1) { if (was < .4 && this[part] >= .4 && this.human) this.race.warn(this, part === 'nose' ? 'BURUN HASARLI' : 'KUYRUK HASARLI'); return; }
     this.race.shed(this, this.vis[part]); this.vis[part].visible = false; this.race.sfx('hit', this); if (this.human) { this.race.warn(this, part === 'nose' ? 'BURUN KIRILDI: araba dönmüyor' : 'KUYRUK KIRILDI: arka tutmuyor'); this.race.shake(this, .6); }
   }
   crash(into, a, q) { const nose = -Math.sin(a) * q * Math.sign(this.v || 1) > -.02, side = q > 0 ? 1 : 0; if (into > 7.5) this.hurt(nose ? 'nose' : 'tail', (into - 7.5) / 34); if (into > 11 && !nose) this.hurt('tail', .07); if (this.race.opt.wear) { const i = side + (nose ? 0 : 2); this.wear[i] = Math.min(1, this.wear[i] + Math.max(0, into - 5) * .007 * (this.race.opt.damage ? 1 : 0)); } this.yaw *= .4; }
