@@ -5,9 +5,9 @@ import { makePerson } from './art/people.js';
 import { CAST } from './art/cast.js'; import { LACK } from './look.js';
 
 // hiz, ivme, donus, agirlik (0..1); the names are in the order of cast.json
-const STAT = [[.6, .5, .6, .5], [.5, .7, .6, .4], [.7, .4, .5, .7], [.4, .8, .7, .3], [.5, .6, .8, .3], [.8, .3, .4, .8], [.7, .5, .4, .7], [.6, .6, .5, .6], [.5, .5, .7, .5]];
-const PAINT = ['#ff7a3d', '#8d5bd6', '#2f7fd8', '#22b59a', '#f2558a', '#e33b36', '#ffc72e', '#7bbf3a', '#38424f'];
-export const WHO = CAST.map((c, i) => ({ name: { Baris: 'Barış' }[c.name] || c.name, stat: STAT[i % 9], color: PAINT[i % 9] }));
+const STAT = [[.6, .5, .6, .5], [.5, .7, .6, .4], [.7, .4, .5, .7], [.4, .8, .7, .3], [.5, .6, .8, .3], [.8, .3, .4, .8], [.7, .5, .4, .7], [.6, .6, .5, .6], [.5, .5, .7, .5], [.6, .7, .5, .4]];
+const PAINT = ['#ff7a3d', '#8d5bd6', '#2f7fd8', '#22b59a', '#f2558a', '#e33b36', '#ffc72e', '#7bbf3a', '#38424f', '#19b8c9'];
+export const WHO = CAST.map((c, i) => ({ name: { Baris: 'Barış' }[c.name] || c.name, stat: STAT[i], color: PAINT[i] }));
 
 const TYRE = [[.6, -.5], [.86, -.5], [.97, -.38], [1, -.18], [1, .18], [.97, .38], [.86, .5], [.6, .5]], RIM = [[0, .34], [.2, .34], [.26, .22], [.5, .2], [.58, .42], [.64, .44], [.66, .3]];
 export function kartMesh(who) {

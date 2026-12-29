@@ -1,7 +1,7 @@
 // Playing over the internet. One browser opens a room; the others join it with a five letter code. PeerJS' public broker introduces them, then the browsers talk to each other.
 // Everybody drives their own car and says where it is 15 times a second. Whoever opened the room also drives the bots, passes everything on and decides start and finish.
-import { Peer } from 'peerjs';
-export const VER = 1, MAX = 8, SITE = 'https://badi-m.github.io/PEPI-KART/'; const PRE = 'p1-2026-oda-', ABC = 'ABCDEFGHJKLMNPRSTUVYZ';
+import { Peer } from 'peerjs'; import { WHO } from './kart.js'; import { CARS, carOf } from './cars.js';
+export const VER = 2, MAX = 8, SITE = 'https://badi-m.github.io/PEPI-KART/'; const PRE = 'p1-2026-oda-', ABC = 'ABCDEFGHJKLMNPRSTUVYZ';
 export const cleanCode = s => String(s ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5), int = (x, lo, hi, d = lo) => Number.isInteger(x) && x >= lo && x <= hi ? x : d;
 const newCode = () => [...crypto.getRandomValues(new Uint32Array(5))].map(n => ABC[n % ABC.length]).join('');
 // a clock that keeps going while the tab is hidden, so a race does not stop when somebody looks elsewhere
@@ -22,18 +22,18 @@ export class Room {
   guest(c) {
     const L = { c, id: 0, heard: performance.now() }; c.on('data', m => {
       if (!this.open || !m || typeof m !== 'object') return; L.heard = performance.now(); if (m.t === 'ping') return this.put(c, { t: 'pong', a: m.a, h: performance.now() });
-      if (!L.id) { if (m.t !== 'hi') return; const no = m.v !== VER ? 'Sürümler farklı, iki taraf da sayfayı yenilesin' : this.people.length >= MAX ? 'Oda dolu' : ''; if (no) { this.put(c, { t: 'no', why: no }); setTimeout(() => c.close(), 500); return; } L.id = this.next++; this.links.set(L.id, L); const w = int(m.who, 0, 8), who = this.free(w); this.people.push({ id: L.id, who, car: who === w ? int(m.car, 0, 14) : who }); this.tell(); return; }
-      if (m.t === 'me') { const q = this.people.find(x => x.id === L.id); q.who = this.free(int(m.who, 0, 8, q.who), q); q.car = int(m.car, 0, 14, q.car); this.tell(); } else if (m.t === 'bye') this.drop(L); else this.on.msg(L.id, m);
+      if (!L.id) { if (m.t !== 'hi') return; const no = m.v !== VER ? 'Sürümler farklı, iki taraf da sayfayı yenilesin' : this.people.length >= MAX ? 'Oda dolu' : ''; if (no) { this.put(c, { t: 'no', why: no }); setTimeout(() => c.close(), 500); return; } L.id = this.next++; this.links.set(L.id, L); const w = int(m.who, 0, WHO.length - 1), who = this.free(w); this.people.push({ id: L.id, who, car: who === w ? int(m.car, 0, CARS.length - 1) : carOf(who) }); this.tell(); return; }
+      if (m.t === 'me') { const q = this.people.find(x => x.id === L.id); q.who = this.free(int(m.who, 0, WHO.length - 1, q.who), q); q.car = int(m.car, 0, CARS.length - 1, q.car); this.tell(); } else if (m.t === 'bye') this.drop(L); else this.on.msg(L.id, m);
     }); c.on('close', () => this.drop(L)); c.on('error', () => this.drop(L));
   }
   drop(L) { if (!L.id || !this.links.delete(L.id)) return; const p = this.people.find(x => x.id === L.id); this.people = this.people.filter(x => x !== p); try { L.c.close(); } catch { /* gone already */ } this.on.gone(L.id, p); this.tell(); }
-  free(w, self) { while (this.people.some(p => p !== self && p.who === w)) w = (w + 1) % 9; return w; }
+  free(w, self) { while (this.people.some(p => p !== self && p.who === w)) w = (w + 1) % WHO.length; return w; }
   call() {
     const p = this.peerOf(undefined); let c; this.late = setTimeout(() => this.fail('Bağlanılamadı. Oda kapanmış olabilir ya da internet izin vermiyor'), 20000);
     p.on('open', () => { if (c) return; c = this.link = p.connect(PRE + this.code, { serialization: 'json', reliable: true }); c.on('open', () => this.put(c, { t: 'hi', v: VER, ...this.me })); c.on('close', () => this.fail('Oda kapandı')); c.on('data', m => {
       if (!this.open || !m || typeof m !== 'object') return; this.heard = performance.now(); if (m.t === 'no') return this.fail(String(m.why).slice(0, 80)); if (m.t === 'bye') return this.fail('Odayı kuran çıktı');
       if (m.t === 'pong') { const now = performance.now(), r = now - m.a; if (!(r >= 0) || !Number.isFinite(m.h)) return; if (r < this.rtt) { this.rtt = r; this.off = m.h + r / 2 - now; } this.rtt += 1; return; }
-      if (m.t === 'lobby') { if (!Array.isArray(m.people)) return; clearTimeout(this.late); this.up = true; this.id = int(m.you, 1, 1e6, -1); this.people = m.people.slice(0, MAX).map(q => ({ id: int(q?.id, 0, 1e6), who: int(q?.who, 0, 8), car: int(q?.car, 0, 14) })); const me = this.people.find(q => q.id === this.id); if (me) this.me = { who: me.who, car: me.car }; if (m.set && typeof m.set === 'object') this.set = m.set; this.on.lobby(); return; }
+      if (m.t === 'lobby') { if (!Array.isArray(m.people)) return; clearTimeout(this.late); this.up = true; this.id = int(m.you, 1, 1e6, -1); this.people = m.people.slice(0, MAX).map(q => ({ id: int(q?.id, 0, 1e6), who: int(q?.who, 0, WHO.length - 1), car: int(q?.car, 0, CARS.length - 1) })); const me = this.people.find(q => q.id === this.id); if (me) this.me = { who: me.who, car: me.car }; if (m.set && typeof m.set === 'object') this.set = m.set; this.on.lobby(); return; }
       this.on.msg(0, m);
     }); }); p.on('error', e => { if (e.type === 'peer-unavailable') this.fail('Böyle bir oda yok: ' + this.code); else if (!this.up) this.fail('Bağlanılamadı, internetini kontrol et'); });
   }

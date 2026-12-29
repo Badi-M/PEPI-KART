@@ -1,6 +1,6 @@
 # P1 2026
 
-Dokuz pepi, on beş araç, üç pist. Kartlar da ayrı bir modda duruyor. Tarayıcıda çalışan parti yarışı; aynı ekranda 4 kişiye kadar.
+On pepi, on altı araç, üç pist. Kartlar da ayrı bir modda duruyor. Tarayıcıda çalışan parti yarışı; aynı ekranda 4 kişiye kadar.
 
 **Oynamak için:** [badi-m.github.io/PEPI-KART](https://badi-m.github.io/PEPI-KART/) ya da `index.html` dosyasını Chrome'da aç. Kurulum yok, internet gerekmez.
 
@@ -61,7 +61,7 @@ npm run build
 | `src/track.js`, `src/world.js` | yol, zemin, bina ve gökyüzü çizen motor |
 | `src/gp.js` | formula aracı, hasar, lastik, pit, yarış çizgisi |
 | `src/net.js` | online oda, kod, araçların eşitlenmesi |
-| `src/cars.js` | on beş aracın boyası, şekli ve aksesuarları |
+| `src/cars.js` | on altı aracın boyası, şekli ve aksesuarları |
 | `src/real.js`, `src/tex/` | fotoğraf dokular, gökyüzü, ağaçlar, yol |
 | `src/props.js`, `src/mdl/` | hazır modeller: arabalar, tribün, helikopter |
 | `src/kart.js` | kart, sürüş, botlar |
