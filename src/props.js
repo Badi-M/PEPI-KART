@@ -1,0 +1,16 @@
+// Ready-made models (all CC0: Poly Haven, Mint). PROP(id) => { geo, mat }, standing on y = 0, front to +z, already in metres.
+import * as T from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import sedan from './mdl/sedan.glb'; import hatch from './mdl/hatch.glb'; import wagon from './mdl/wagon.glb'; import dolmus from './mdl/dolmus.glb'; import bus from './mdl/bus.glb'; import coach from './mdl/coach.glb'; import tow from './mdl/tow.glb'; import ambul from './mdl/ambul.glb'; import stand from './mdl/stand.glb'; import light from './mdl/light.glb'; import heli from './mdl/heli.glb';
+import bin from './mdl/bin.glb'; import hydrant from './mdl/hydrant.glb'; import block from './mdl/block.glb'; import rock from './mdl/rock.glb'; import barrel from './mdl/barrel.glb';
+
+// [file, its longest side in metres, roughness, clear coat]
+const F = { sedan: [sedan, 4.5, .4, 1], hatch: [hatch, 4, .4, 1], wagon: [wagon, 4.8, .4, 1], dolmus: [dolmus, 5.2, .45, 1], bus: [bus, 11.5, .4, 1], coach: [coach, 12.5, .35, 1], tow: [tow, 6.4, .45, 1], ambul: [ambul, 6.6, .45, 1], stand: [stand, 9, .6], light: [light, 8.2, .5], heli: [heli, 12, .4, 1], bin: [bin, .95, .6], hydrant: [hydrant, .9, .6], block: [block, 1.9, .9], rock: [rock, 3, .95], barrel: [barrel, 1, .5] }, P = {};
+export const PROP = id => P[id];
+export const propReady = Promise.all(Object.entries(F).map(async ([id, [bytes, size, rough, coat]]) => {
+  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), ''); let m; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) m ||= o; });
+  const q = m.geometry, geo = new T.BufferGeometry(), n = q.attributes.position.count, v = new T.Vector3(), A = new Float32Array(n * 3), B = new Float32Array(n * 3), U = new Float32Array(n * 2), N = new T.Matrix3().getNormalMatrix(m.matrixWorld), uv = q.attributes.uv, tm = m.material.map?.matrix; if (tm) m.material.map.updateMatrix(); const w = new T.Vector2();
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(q.attributes.position, i).applyMatrix4(m.matrixWorld).toArray(A, i * 3); v.fromBufferAttribute(q.attributes.normal, i).applyMatrix3(N).normalize().toArray(B, i * 3); if (uv) { w.fromBufferAttribute(uv, i); if (tm) w.applyMatrix3(tm); w.toArray(U, i * 2); } }
+  geo.setAttribute('position', new T.BufferAttribute(A, 3)); geo.setAttribute('normal', new T.BufferAttribute(B, 3)); geo.setAttribute('uv', new T.BufferAttribute(U, 2)); geo.setIndex(q.index); geo.computeBoundingBox(); const b = geo.boundingBox, s = b.getSize(new T.Vector3()), k = size / Math.max(s.x, s.y, s.z); geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); geo.scale(k, k, k); geo.computeBoundingBox();
+  const map = m.material.map; if (map) { map.offset.set(0, 0); map.repeat.set(1, 1); map.rotation = 0; map.updateMatrix(); map.anisotropy = 4; } P[id] = { geo, size: geo.boundingBox.getSize(new T.Vector3()), mat: new T.MeshPhysicalMaterial({ map, color: map ? '#fff' : m.material.color, roughness: rough, clearcoat: coat ? .8 : 0, clearcoatRoughness: .1, side: id === 'stand' ? T.DoubleSide : T.FrontSide }) };
+}));

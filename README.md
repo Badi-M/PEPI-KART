@@ -1,6 +1,6 @@
-# Pepi Grand Prix
+# P1 2026
 
-Dokuz pepi, üç pist, formula araçları. Kartlar da ayrı bir modda duruyor. Tarayıcıda çalışan parti yarışı; aynı ekranda 4 kişiye kadar.
+Dokuz pepi, on beş araç, üç pist. Kartlar da ayrı bir modda duruyor. Tarayıcıda çalışan parti yarışı; aynı ekranda 4 kişiye kadar.
 
 **Oynamak için:** [badi-m.github.io/PEPI-KART](https://badi-m.github.io/PEPI-KART/) ya da `index.html` dosyasını Chrome'da aç. Kurulum yok, internet gerekmez.
 
@@ -10,9 +10,13 @@ Dokuz pepi, üç pist, formula araçları. Kartlar da ayrı bir modda duruyor. T
 - **Yedi Tepe**: Yeditepe kampüsü, yedi tümsek ve Çıtır Kova
 - **Gurbet Yolu**: Almanya'dan memlekete, tek etap
 
-## Grand Prix
+## Araçlar
 
-- **Hasar:** burun kırılırsa araba zor döner. Kuyruk kırılırsa arka tutmaz, tümsekte havalanır.
+Her pepinin kendi aracı var: Rün, Deney, Robot, Ders Notu, Palet, Prototip, Yapay Zekâ, Şantiye, Son Dal. Altı tane de ekstra: Gitar, Gece Mesaisi, Alev, Taksi, Yetmişler, Yarasa. Araç karakterden ayrı seçilir; araç görünüştür, hız pepiden gelir.
+
+## Yarış
+
+- **Hasar:** burun kırılırsa araba zor döner. Kuyruk kırılırsa arka daha az tutar.
 - **Lastik:** dört lastik ayrı ayrı aşınır, tutuş azalır, biten lastik patlar. Yumuşak hızlı ama kısa ömürlü, sert tersi.
 - **Pit:** çağırınca ekip arabayı içeri alır, lastiği ve kırık parçaları değiştirir.
 - **Batarya:** frende dolar, basılı tutunca ek güç verir.
@@ -28,13 +32,13 @@ Drift, takla, eşyalar. Her pistte sarı **KESTİRME** tabelalı yan yollar var:
 | --- | --- | --- | --- |
 | Gaz, fren | W, S | ↑, ↓ | A / RT, B / LT |
 | Direksiyon | A, D | ←, → | Sol çubuk |
-| Grand Prix: batarya. Kart: zıpla, drift, takla | Boşluk | Num 0 ya da Ç | RB / LB (R1 / L1) |
+| P1: batarya. Kart: zıpla, drift, takla | Boşluk | Num 0 ya da Ç | RB / LB (R1 / L1) |
 | Eşya | E ya da sol Shift | Enter | X (□) |
-| Grand Prix: pit çağır, lastik seç | F | L | Yön tuşu aşağı |
-| Grand Prix: kamera | C | K | Yön tuşu yukarı |
+| P1: pit çağır, lastik seç | F | L | Yön tuşu aşağı |
+| P1: kamera | C | K | Yön tuşu yukarı |
 | Arkana bak | Q | Ş | Y (△) ya da R3 |
 
-3. ve 4. oyuncu kumanda ister. Drift sertliği, direksiyon hızı, yolda tutma, titreşim ve parlama Ayarlar'da.
+3. ve 4. oyuncu kumanda ister. Drift sertliği, direksiyon hızı, yolda tutma, titreşim ve görsel efektler Ayarlar'da.
 
 ## Derleme
 
@@ -52,8 +56,11 @@ npm run build
 | `src/tracks.js` | pistler ve çevreleri |
 | `src/track.js`, `src/world.js` | yol, zemin, bina ve gökyüzü çizen motor |
 | `src/gp.js` | formula aracı, hasar, lastik, pit, yarış çizgisi |
+| `src/cars.js` | on beş aracın boyası, şekli ve aksesuarları |
+| `src/real.js`, `src/tex/` | fotoğraf dokular, gökyüzü, ağaçlar, yol |
+| `src/props.js`, `src/mdl/` | hazır modeller: arabalar, tribün, helikopter |
 | `src/kart.js` | kart, sürüş, botlar |
-| `src/look.js` | yuvarlak şekiller, duman, lastik izi, parlama |
+| `src/look.js` | yuvarlak şekiller, duman, lastik izi, görsel efektler |
 | `src/pads.js` | kumanda |
 | `src/items.js` | eşyalar ve efektler |
 | `src/race.js` | yarış kuralları, kamera |
@@ -62,3 +69,5 @@ npm run build
 | `src/art/` | Pepi Drive'dan alınan karakterler |
 
 Karakter modelleri [Pepi Drive](https://github.com/yagizdas/pepi-drive) projesinden gelir ve oradaki kurallara tabidir.
+
+Dokular ve gökyüzleri [Poly Haven](https://polyhaven.com) ile [ambientCG](https://ambientcg.com), hazır modeller Poly Haven ile [Mint](https://mint.gg/free-3d-models) kaynaklı, hepsi CC0.
