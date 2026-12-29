@@ -52,8 +52,8 @@ export const TRACKS = [
     for (let i = 0; i < 26; i++) { const x = 180 + i * 26, z = 400 + (i * 53) % 50, h = 14 + (i * 17) % 30; W.house('flat', 18, h, 14, x, z, PI, { y: 0, tint: ['#d9a48a', '#c98f86', '#e6bf98'][i % 3] }); } W.mosque(430, 440, PI, 1.3, 4); W.at(500, 440, 0, 0).box(700, 6, 90, '#6f6a55', -60, -2.6, 10);
     W.along(p[10], p[15], 26, i => i % 2 ? 1.5 : -1.5, (x, z, h, i, q) => W.lamp(x, z, h, q.y), -1); W.along(p[0], p[6], 30, i => i % 2 ? 1 : -1, (x, z, h, i, q) => W.lamp(x, z, h, q.y), -1);
     W.scatter(130, 70, 3, (x, z) => { if (t.ground(x, z) > .5 && Math.hypot(x + 52, z + 30) > 32) W.tree(x, z, .8 + W.r() * .6, W.r() < .3 ? '#c78a3c' : '#5f8a45', W.r() < .15 ? 2 : 0); });
-    W.gate(4, 'PEPİ KART', { bg: '#22264f', fg: '#ffd27a', bright: 1, balloon: ['#ff7d4d', '#ffd27a', '#2f8f8a'] }); for (const j of [-1, 1]) W.along(p[0], p[1], 14, j * 1.2, (x, z, h, i, q) => W.crowd(x, z, h, 9, q.y), -1);
-    const g = t.place(this.gapS - 40, 13); W.sign('ZIPLA!', 6, 3, g.x, g.y + 5, g.z, g.h + PI, { bg: '#ffd34d', fg: '#22264f', legs: 4, bright: 1 });
+    W.gate(4, t.def.gp ? 'PEPİ GRAND PRIX' : 'PEPİ KART', { bg: '#22264f', fg: '#ffd27a', bright: 1, balloon: ['#ff7d4d', '#ffd27a', '#2f8f8a'] }); for (const j of [-1, 1]) W.along(p[0], p[1], 14, j * 1.2, (x, z, h, i, q) => W.crowd(x, z, h, 9, q.y), -1);
+    const g = t.place(this.gapS - 40, 13); if (!t.def.gp) W.sign('ZIPLA!', 6, 3, g.x, g.y + 5, g.z, g.h + PI, { bg: '#ffd34d', fg: '#22264f', legs: 4, bright: 1 });
   },
 },
 {

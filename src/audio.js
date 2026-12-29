@@ -1,3 +1,4 @@
+import { gearOf } from './gp.js';
 // All sound is made here, on the spot: engines, noises and three original tunes.
 import { clamp, damp } from './lib.js';
 let A, out, mus, fxg, nb; export const vol = { music: .5, fx: .8 };
@@ -15,7 +16,8 @@ export const sfx = (n, g) => { if (A && SFX[n]) SFX[n](g); };
 
 export class Engine {
   constructor() { this.o = [0, 1].map(i => { const o = A.createOscillator(); o.type = i ? 'square' : 'sawtooth'; return o; }); this.f = A.createBiquadFilter(); this.f.type = 'lowpass'; this.g = A.createGain(); this.g.gain.value = 0; this.o.forEach(o => { o.connect(this.f); o.start(); }); this.f.connect(this.g).connect(fxg); this.n = A.createBufferSource(); this.n.buffer = nb; this.n.loop = true; this.nf = A.createBiquadFilter(); this.nf.type = 'bandpass'; this.nf.frequency.value = 1100; this.nf.Q.value = 2; this.ng = A.createGain(); this.ng.gain.value = 0; this.n.connect(this.nf).connect(this.ng).connect(fxg); this.n.start(); }
-  set(r, on) { const t = A.currentTime, u = clamp(Math.abs(r.v) / 34), gear = (u * 3.2) % 1, f = 44 + u * 60 + gear * 34 + (r.boost > 0 ? 24 : 0); this.o[0].frequency.setTargetAtTime(f, t, .05); this.o[1].frequency.setTargetAtTime(f * .503, t, .05); this.f.frequency.setTargetAtTime(300 + u * 900, t, .08); this.g.gain.setTargetAtTime(on ? .05 + u * .05 : 0, t, .08); this.ng.gain.setTargetAtTime(on && r.drift && r.air < .1 ? .2 : 0, t, .04); this.nf.frequency.setTargetAtTime(900 + (r.charge || 0) * 260, t, .1); }
+  set(r, on) { if (r.gp) return this.gp(r, on); const t = A.currentTime, u = clamp(Math.abs(r.v) / 34), gear = (u * 3.2) % 1, f = 44 + u * 60 + gear * 34 + (r.boost > 0 ? 24 : 0); this.o[0].frequency.setTargetAtTime(f, t, .05); this.o[1].frequency.setTargetAtTime(f * .503, t, .05); this.f.frequency.setTargetAtTime(300 + u * 900, t, .08); this.g.gain.setTargetAtTime(on ? .05 + u * .05 : 0, t, .08); this.ng.gain.setTargetAtTime(on && r.drift && r.air < .1 ? .2 : 0, t, .04); this.nf.frequency.setTargetAtTime(900 + (r.charge || 0) * 260, t, .1); }
+  gp(r, on) { const t = A.currentTime, { g, r: rev } = gearOf(r.v), idle = r.v < 1 && !r.input.gas, n = idle ? .25 : r.v < 6 && r.input.gas ? .8 : rev, f = 70 + n * 250 + g * 4; this.o[0].frequency.setTargetAtTime(f, t, g !== this.g0 ? .02 : .04); this.g0 = g; this.o[1].frequency.setTargetAtTime(f * 1.502, t, .04); this.f.frequency.setTargetAtTime(500 + n * 1900 * (r.input.gas ? 1 : .45), t, .06); this.g.gain.setTargetAtTime(on ? (r.input.gas ? .062 : .036) : 0, t, .06); this.ng.gain.setTargetAtTime(on && r.air < .1 && (Math.abs(r.sl || 0) > .08 || r.lock > .85 && r.use > .4) ? .17 : 0, t, .05); this.nf.frequency.setTargetAtTime(1250, t, .1); }
   stop() { this.set({ v: 0 }, false); setTimeout(() => { this.o.forEach(o => o.stop()); this.n.stop(); }, 400); }
 }
 

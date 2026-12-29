@@ -3,13 +3,13 @@ import * as T from 'three';
 import { Kit, MAT, canvasTex, clamp, lerp, smooth, noise, PI } from './lib.js';
 
 const ROADS = {
-  dirt: ['#9a7650', '#7d5d3c', -1], asphalt: ['#4b4d57', '#f2ead6', 1], autobahn: ['#55585f', '#ffffff', 2], cobble: ['#8b8078', '#6e645d', 0], stone: ['#c9b48f', '#a98f66', 0], brick: ['#8d4a38', '#6f3829', 0], turk: ['#474349', '#ffd34d', 1],
+  dirt: ['#9a7650', '#7d5d3c', -1], asphalt: ['#4b4d57', '#f2ead6', 1], autobahn: ['#55585f', '#ffffff', 2], cobble: ['#8b8078', '#6e645d', 0], stone: ['#c9b48f', '#a98f66', 0], brick: ['#8d4a38', '#6f3829', 0], turk: ['#474349', '#ffd34d', 1], gp: ['#3f424b', '#f4f1ea', 3], pit: ['#565a65', '#ffffff', 3],
 };
 const roadMat = {}; function road(kind) {
   return roadMat[kind] ||= (() => { const [bg, line, lanes] = ROADS[kind]; return new T.MeshStandardMaterial({ roughness: .9, map: canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${i % 2 ? '255,250,240' : '20,15,30'},.045)`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, .8 + Math.random() * 1.6, 0, 7); g.fill(); } if (lanes) for (const x of [.27, .73]) { const q = g.createLinearGradient((x - .13) * w, 0, (x + .13) * w, 0); q.addColorStop(0, 'rgba(15,10,25,0)'); q.addColorStop(.5, 'rgba(15,10,25,.17)'); q.addColorStop(1, 'rgba(15,10,25,0)'); g.fillStyle = q; g.fillRect((x - .13) * w, 0, .26 * w, h); } if (lanes < 0) { for (const x of [.3, .7]) { g.fillStyle = 'rgba(70,45,25,.35)'; g.fillRect(x * w - 40, 0, 80, h); } for (let i = 0; i < 160; i++) { g.fillStyle = i % 2 ? '#b08c62' : '#7d5d3c'; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 3 + Math.random() * 7, 2 + Math.random() * 4, 0, 0, 7); g.fill(); } return; }
     if (!lanes) { const bh = 32, bw = kind === 'stone' ? 86 : 43; g.strokeStyle = line; g.lineWidth = 3; for (let y = 0; y < h; y += bh) for (let x = -bw; x < w; x += bw) { const o = (y / bh) % 2 * bw / 2; g.fillStyle = `rgba(${(x * 7 + y * 13) % 3 ? '255,240,210' : '40,20,10'},${.03 + ((x * 31 + y * 17) % 7 + 7) % 7 * .015})`; g.fillRect(x + o, y, bw, bh); g.strokeRect(x + o, y, bw, bh); } }
-    else { g.fillStyle = line; g.fillRect(14, 0, 9, h); g.fillRect(w - 23, 0, 9, h); if (lanes === 1) g.fillRect(w / 2 - 5, 0, 10, h * .5); else { g.fillRect(w / 3 - 4, 0, 8, h * .4); g.fillRect(w * 2 / 3 - 4, 0, 8, h * .4); } }
+    else { g.fillStyle = line; g.fillRect(14, 0, 9, h); g.fillRect(w - 23, 0, 9, h); if (lanes === 3) return; if (lanes === 1) g.fillRect(w / 2 - 5, 0, 10, h * .5); else { g.fillRect(w / 3 - 4, 0, 8, h * .4); g.fillRect(w * 2 / 3 - 4, 0, 8, h * .4); } }
   }, true) }); })();
 }
 
@@ -35,7 +35,7 @@ export class Track {
       const t = new Track({ cut: true, route: true, kerb: c.kerb || def.kerb, ramp: c.ramp || def.ramp, zones: [{ road: c.road || 'dirt', side: c.side || '#8d7a55', side2: c.side2 || c.side || '#84714d', wall: c.wall || [.9, '#7a5534', '#8a6340'] }], pts: [P(s0 - 6, a * (E(s0) - 7)), P(s0 + 16, a * (E(s0 + 16) + 1.5)), ...c.mid.map(m => [m[0], m[1], m[2], m[3] || c.w]), P(s1 - 16, b * (E(s1 - 16) + 1.5)), P(s1 + 6, b * (E(s1) - 7))], setup: t => { t.sh.fill(.9); c.setup?.(t); } });
       Object.assign(t, { main: this, s0, s1, rough: !!c.rough, info: c, span: this.closed ? this.wrap(s1 - s0) : s1 - s0 });
       for (let i = 0; i <= t.n; i++) { const f = this.find(t.px[i], t.pz[i], this.wrap(s0 + t.span * i / t.n), 60), k = smooth(E(f.s) + 9, E(f.s), Math.abs(f.d)); t.py[i] = lerp(t.py[i], this.height(f.s, clamp(f.d, -E(f.s), E(f.s))), k) - .07 * (Math.abs(f.d) < E(f.s) ? 1 : 0); t.bank[i] *= 1 - k; if (k) t.bank[i] += 0; }
-      t.blur(t.py, 2); this.cuts.push(t); this.mark(t);
+      t.blur(t.py, 2); this.cuts.push(t); this.mark(t); if (c.pit) { this.pit = t; for (let s = t.L * .22; s < t.L * .82; s += 4) { const q = t.place(s, 11), k = (q.x >> 5) + ',' + (q.z >> 5), o = { x: q.x, z: q.z, y: q.y, w: 5.5 }; this.hash.get(k)?.push(o) || this.hash.set(k, [o]); } }
     }
   }
   mark(t) { for (let i = 0; i < t.n; i++) { const k = (t.px[i] >> 5) + ',' + (t.pz[i] >> 5), o = { x: t.px[i], z: t.pz[i], y: t.py[i], w: t.w[i] + t.sh[i], b: !!t.zone[i].bridge, i, t }; this.hash.get(k)?.push(o) || this.hash.set(k, [o]); } }
@@ -84,14 +84,14 @@ export class Track {
     const def = this.def, others = def.cut ? [this.main] : this.cuts, open = q => i => { const a = this.ix(i), e = this.w[a] + this.sh[a] + .2, x = this.px[a] + this.nx[a] * q * e, z = this.pz[a] + this.nz[a] * q * e; return others.some(o => o.covers(x, z, .4)) || (a + 1 <= this.n && others.some(o => { const b = this.ix(i + 1); return o.covers(this.px[b] + this.nx[b] * q * e, this.pz[b] + this.nz[b] * q * e, .4); })); };
     this.runs((a, b, z) => {
       const add = m => (scene.add(m), m);
-      add(this.ribbon(a, b, i => { const w = this.w[i]; return [[-w, .02], [-w / 2, .02], [0, .02], [w / 2, .02], [w, .02]]; }, road(z.road), 12));
+      add(this.ribbon(a, b, i => { const w = this.w[i]; return [[-w, .02], [-w / 2, .02], [0, .02], [w / 2, .02], [w, .02]]; }, road(def.gp ? 'gp' : z.road), 12));
       const g1 = z.side, g2 = z.side2 || z.side;
       for (const q of [-1, 1]) {
         add(this.ribbon(a, b, (i, r) => { const w = this.w[i], e = w + this.sh[i], cl = r % 4 < 2 ? g1 : g2, o = [[q * w, 0, cl], [q * e, .02, cl]]; return q < 0 ? o.reverse() : o; }, MAT.matte));
         const deep = z.bridge ? 1.4 : 7; add(this.ribbon(a, b, i => { const e = this.w[i] + this.sh[i]; return [[q * e, .02, z.skirt || g1], [q * (e + (z.bridge ? 0 : 3)), -deep, z.skirt || g1]]; }, MAT.two));
-        const [h, c1, c2, base = 0] = z.wall; const m = add(this.ribbon(a, b, (i, r) => { const e = this.w[i] + this.sh[i], cl = r % 4 < 2 ? c1 : c2; const v = h > 2 ? .04 : .16; return [[q * (e - .04), base, cl], [q * e, h - v, cl], [q * (e + v * .45), h - v * .25, cl], [q * (e + .2), h, cl], [q * (e + .4 - v * .45), h - v * .25, cl], [q * (e + .4), h - v, cl], [q * (e + .44), base, cl]]; }, MAT.two, 10, true, open(q))); m.castShadow = true;
+        const [h, c1, c2, base = 0] = z.wall; const m = add(this.ribbon(a, b, (i, r) => { const e = this.w[i] + this.sh[i], cl = r % 4 < 2 ? c1 : c2; const v = h > 2 ? .04 : .16; return [[q * (e - .04), base, cl], [q * e, h - v, cl], [q * (e + v * .45), h - v * .25, cl], [q * (e + .2), h, cl], [q * (e + .4 - v * .45), h - v * .25, cl], [q * (e + .4), h - v, cl], [q * (e + .44), base, cl]]; }, MAT.two, 10, true, this.main.pit === this && q > 0 ? (o => i => i * this.ds > this.L * .5 - 41.5 && i * this.ds < this.L * .5 + 41.5 || o(i))(open(q)) : open(q))); m.castShadow = true;
         // kerbs where the road bends
-        let from = -1; for (let i = a; i <= b; i++) { const on = i < b && Math.abs(this.cv[this.ix(i)]) > .008; if (on && from < 0) from = i; if (!on && from >= 0) { if (i - from > 2) add(this.ribbon(from, i, (j, r) => { const w = this.w[j], cl = r % 2 ? def.kerb[0] : def.kerb[1], o = [[q * (w - .5), .05, cl], [q * (w + .5), .13, cl]]; return q < 0 ? o.reverse() : o; }, MAT.matte, 10, true)); from = -1; } }
+        let from = -1; for (let i = a; i <= b; i++) { const on = i < b && Math.abs(this.cv[this.ix(i)]) > .008; if (on && from < 0) from = i; if (!on && from >= 0) { if (i - from > 2) add(this.ribbon(from, i, (j, r) => { const w = this.w[j], cl = r % 2 ? def.kerb[0] : def.kerb[1], o = def.gp ? [[q * (w - .7), .05, cl], [q * (w + 1.1), .1, cl]] : [[q * (w - .5), .05, cl], [q * (w + .5), .13, cl]]; return q < 0 ? o.reverse() : o; }, MAT.matte, 10, true)); from = -1; } }
       }
       if (z.bridge) add(this.ribbon(a, b, i => { const e = this.w[i] + this.sh[i]; return [[-e, -1.4, z.skirt], [e, -1.4, z.skirt]]; }, MAT.two));
       if (z.tunnel) { const arc = (R, H, c) => i => { const e = this.w[i] + this.sh[i] + R, o = []; for (let k = 0; k <= 10; k++) { const t = k / 10 * PI; o.push([-Math.cos(t) * e, Math.sin(t) * H, k % 2 ? c[0] : c[1]]); } return o; }; add(this.ribbon(a, b, arc(.5, 9, z.tunnel), MAT.two)); if (z.hill) { const rock = (i, k) => { const t = k / 10 * PI, j = 1 + (noise(i * .22 + 3, k * 1.7) - .5) * .42, e = (this.w[i] + this.sh[i] + 24) * j; return [-Math.cos(t) * e, Math.sin(t) * 31 * j - 2, Math.sin(t) * j > .86 ? '#f4f7fa' : k % 3 ? '#7f8a80' : '#70796f']; }; const m = add(this.ribbon(a, b, i => Array.from({ length: 11 }, (_, k) => rock(i, k)), MAT.two, 10, true)); m.castShadow = true;
