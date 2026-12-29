@@ -2,7 +2,7 @@
 
 Dokuz pepi, üç pist, bol terlik. Tarayıcıda çalışan parti yarışı; aynı ekranda 4 kişiye kadar.
 
-**Oynamak için:** `pepi-kart.html` dosyasını Chrome'da aç. Kurulum yok, internet gerekmez.
+**Oynamak için:** [badi-m.github.io/PEPI-KART](https://badi-m.github.io/PEPI-KART/) ya da `index.html` dosyasını Chrome'da aç. Kurulum yok, internet gerekmez.
 
 ## Pistler
 
@@ -10,17 +10,19 @@ Dokuz pepi, üç pist, bol terlik. Tarayıcıda çalışan parti yarışı; ayn�
 - **Yedi Tepe**: Yeditepe kampüsü, yedi tümsek ve Çıtır Kova
 - **Gurbet Yolu**: Almanya'dan memlekete, tek etap
 
+Her pistte sarı **KESTİRME** tabelalı yan yollar var: toprak olanlar boost ister, dar olanlar drift.
+
 ## Tuşlar
 
-| | 1. oyuncu | 2. oyuncu | Gamepad |
+| | 1. oyuncu | 2. oyuncu | Kumanda |
 | --- | --- | --- | --- |
 | Gaz, fren | W, S | ↑, ↓ | A / RT, B / LT |
 | Direksiyon | A, D | ←, → | Sol çubuk |
-| Zıpla, drift, takla | Boşluk | Num 0 ya da Ç | RB / LB |
-| Eşya | E ya da sol Shift | Enter | X / Y |
-| Arkana bak | Q | Ş | R3 |
+| Zıpla, drift, takla | Boşluk | Num 0 ya da Ç | RB / LB (R1 / L1) |
+| Eşya | E ya da sol Shift | Enter | X (□) |
+| Arkana bak | Q | Ş | Y (△) ya da R3 |
 
-3. ve 4. oyuncu gamepad ister.
+3. ve 4. oyuncu kumanda ister. Drift sertliği, direksiyon hızı, yolda tutma, titreşim ve parlama Ayarlar'da.
 
 ## Derleme
 
@@ -31,13 +33,15 @@ npm install
 npm run build
 ```
 
-`src/` içini değiştir; `pepi-kart.html` oradan üretilir, elle düzenleme.
+`src/` içini değiştir; `index.html` oradan üretilir, elle düzenleme.
 
 | Dosya | İçinde ne var |
 | --- | --- |
 | `src/tracks.js` | pistler ve çevreleri |
 | `src/track.js`, `src/world.js` | yol, zemin, bina ve gökyüzü çizen motor |
 | `src/kart.js` | kart, sürüş, botlar |
+| `src/look.js` | yuvarlak şekiller, duman, lastik izi, parlama |
+| `src/pads.js` | kumanda |
 | `src/items.js` | eşyalar ve efektler |
 | `src/race.js` | yarış kuralları, kamera |
 | `src/audio.js` | sesler ve müzikler (hepsi kodla üretilir) |
