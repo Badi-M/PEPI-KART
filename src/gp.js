@@ -26,10 +26,10 @@ export function racingLine(t) {
   return t.line = { o, cv, v, top };
 }
 export function drawLine(t, scene) { const L = t.line, mat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .34, depthWrite: false }); mat.userData.own = true; const col = i => { const a = L.v[i], b = L.v[t.ix(i + 5)], d = (b - a); return a > 80 && d > -1 ? '#1f7a3c' : d < -1.6 ? '#ff4a3d' : d < -.3 ? '#ffc93a' : '#1f7a3c'; }; const g = new T.Group(); for (let a = 0; a < t.n; a += 80) g.add(t.ribbon(a, Math.min(a + 80, t.n), i => [[L.o[i] - .2, .075, col(i)], [L.o[i] + .2, .075, col(i)]], mat, 10)); g.children.forEach(m => { m.receiveShadow = false; m.renderOrder = 1; }); scene.add(g); return g; }
-export const boxAt = (c, i) => c.L * .5 + (i - 4) * 9;
+export const boxAt = (c, i) => c.L * .5 + (i - 4.5) * 9;
 export function pitLane(W, c, racers) {
-  const t = W.track, L = c.L, a = boxAt(c, -1), b = boxAt(c, 9.4);
-  for (let i = 0; i < 9; i++) { const s = boxAt(c, i), r = racers[i], col = r ? WHO[r].color : '#888', p = c.place(s, 10.8), k = W.at(p.x, p.z, p.h - PI / 2, p.y);     // garages, open to the lane
+  const t = W.track, L = c.L, a = boxAt(c, -1), b = boxAt(c, WHO.length + .4);
+  for (let i = 0; i < WHO.length; i++) { const s = boxAt(c, i), r = racers[i], col = r ? WHO[r].color : '#888', p = c.place(s, 10.8), k = W.at(p.x, p.z, p.h - PI / 2, p.y);     // garages, open to the lane
     k.box(9, .5, 7, '#e9e6df', 0, 4.75, 0); k.box(9, 1.1, .3, col, 0, 4.1, 3.5); k.box(.4, 4.6, 7, '#d7d3cb', -4.4, 2.3, 0); k.box(9, 4.6, .3, '#8d93a6', 0, 2.3, -3.4); k.box(9, .5, .34, col, 0, 2.6, -3.38); k.box(6, .12, .3, '#fff6dc', 0, 4.4, 1); k.box(9, .1, 7, '#6b6f7a', 0, .1, 0); k.soft(1.6, 1.3, .8, .1, col, -2.6, .75, -2.4); k.soft(1.2, 1, .7, .1, '#2a2e3a', 2.4, .6, -2.6); for (let j = 0; j < 3; j++) k.cyl(.36, .34, '#1c1d22', 1 + j * .1, .28 + j * .36, -1.4, 0, 0, 0, 18);
     const m = c.place(s, 2), q = W.at(m.x, m.z, m.h, m.y); for (const e of [-1, 1]) q.box(.14, .03, 6.2, '#ffd23a', e * 1.6, .06, .2); q.box(3.3, .03, .16, '#ffd23a', 0, .06, 3.2);
     for (const [ds, d] of [[2.4, 4.4], [-2.2, 4.4], [.2, 5]]) { const f = c.place(s + ds, d); W.herd.put('f' + (i % 2), f.x, f.y - .03, f.z, f.h - PI / 2, .92, col); } }
