@@ -60,6 +60,7 @@ npm run build
 | `src/tracks.js` | pistler ve çevreleri |
 | `src/track.js`, `src/world.js` | yol, zemin, bina ve gökyüzü çizen motor |
 | `src/gp.js` | formula aracı, hasar, lastik, pit, yarış çizgisi |
+| `src/snd/` | menü şarkısı |
 | `src/net.js` | online oda, kod, araçların eşitlenmesi |
 | `src/cars.js` | on altı aracın boyası, şekli ve aksesuarları |
 | `src/real.js`, `src/tex/` | fotoğraf dokular, gökyüzü, ağaçlar, yol |
